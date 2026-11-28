@@ -20,19 +20,47 @@ const minorKeys = [
 ];
 const keys = [...new Set([...majorKeys, ...minorKeys].map(k => k.name))];
 
+
+
+function metadata(text, key) {
+  const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/);
+  const prefix = '!!!' + key + ':';
+
+  const line = lines.find(l => l.trim().startsWith(prefix));
+  if (line) return line.trim().slice(prefix.length).trim();
+
+  // Fallback when !!!KEY: is missing: derive it from the tandem key
+  // interpretation, e.g. *c: -> "C minor", *F: -> "F major", *b-: -> "Bb minor".
+  if (key === 'KEY') {
+    for (const l of lines) {
+      const m = l.split('\t')[0].match(/^\*([A-Ga-g])([#-]?):$/);
+      if (m) {
+        return m[1].toUpperCase() + (m[2] === '#' ? '#' : m[2] === '-' ? 'b' : '') +
+          (m[1] === m[1].toLowerCase() ? ' minor' : ' major');
+      }
+    }
+  }
+  return '';
+}
+
 function tonalityFromKrn(text) {
-  const match = metadata(text, 'KEY').match(
+  const key = metadata(text, 'KEY');
+
+  const match = key.match(
     /^([A-Ga-g][#♯b♭]?)\s+(major|minor)$/i
   );
 
   if (!match) {
     throw new Error(
-      'Missing or invalid !!!KEY: metadata. Expected, for example, C minor.'
+      'Missing or invalid !!!KEY: metadata: ' +
+      (key || '(missing)')
     );
   }
 
   return match[2].toLowerCase();
 }
+
+
 
 function inventoryForFugue(fugue = selectedFugue()) {
   if (!fugue?.tonality) {
@@ -117,7 +145,7 @@ $('octaveUp').addEventListener('click', () => {
 updateOctaveButtons();
 
 
-function metadata(text, key) { return text.match(new RegExp('^!!!' + key + ':\\s*(.+)$', 'mi'))?.[1]?.trim() || '' }
+
 function metadataTitle(krn) { return `${metadata(krn, 'OMD') || 'Mode ?'} Fugue ${metadata(krn, 'FUG') || '?'}` }
 function notePitch(cell) { const match = cell.match(/([A-Ga-g]+)([#-n]*)/); if (!match) return '?'; const letters = match[1], a = match[2]; return letters[0].toUpperCase() + (a.includes('#') ? '♯' : a.includes('-') ? '♭' : '') }
 const letterOrder = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
