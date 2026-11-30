@@ -548,7 +548,9 @@ function map() {
 // Remove only reference records from the rendering copy. The source .krn files
 // and their metadata remain intact for the app's title, mode, and indexing.
 function stripDisplayMetadata(text) {
-  return text.split(/\r?\n/).filter(line => !line.startsWith('!!!')).join('\n');
+  return text.split(/\r?\n/).filter(line => !line.startsWith('!!!'))
+    .map(line => line.replace(/\*k\[([^\]]*)\]/g, (m, a) => '*k[' + a.replace(/\s+/g, '') + ']'))
+    .join('\n');
 }
 function stripFugueSpines(text) { return text.split('\n').map(line => { const c = line.split('\t'); return c.length === 8 && !line.startsWith('!!!') ? c.slice(0, 4).join('\t') : line }).join('\n') }
 // Change only clef interpretations in the rendering copy; never rewrite source notes.

@@ -94,8 +94,7 @@ async function saveQualifiedAttempt(a) {
         modelId: a.detail.id,
         exercise: a.detail.title,
         mode: a.detail.mode,
-        key: a.startKey + ' ' +
-          (a.detail.mode <= 4 ? 'minor' : 'major'),
+        key: a.startKey + ' ' + a.detail.tonality,
         startedAt: serverTimestamp(),
         durationSeconds: seconds
       }
@@ -210,7 +209,7 @@ window.addEventListener('magnificat:fugue',event=>{
   const d=event.detail;
   if(!d?.id)return;
   if(selectedDetail?.id!==d.id)stopAttempt();
-  selectedDetail={id:d.id,title:d.title||d.id,mode:d.mode};
+  selectedDetail={id:d.id,title:d.title||d.id,mode:d.mode,tonality:d.tonality};
   startForSelected();
 });
 document.addEventListener('visibilitychange',()=>{
@@ -284,21 +283,21 @@ const niceKey = key => {
 const keyFromTonic = (tonic, minor) => {
   if (!tonic) return null;
 
-  const match = String(tonic)
-    .trim()
-    .replace(/♯/g, '#')
-    .replace(/♭/g, 'b')
+  const match = String(tonic).trim()
+    .replace(/♯/g, '#').replace(/♭/g, 'b')
     .match(/^([A-Ga-g])([#b]?)$/);
 
   if (!match) return null;
 
-  const key =
-    (minor
-      ? match[1].toLowerCase()
-      : match[1].toUpperCase()) +
-    match[2];
+  const make = isMinor =>
+    (isMinor ? match[1].toLowerCase() : match[1].toUpperCase()) + match[2];
 
-  return KEY_ORDER.includes(key) ? key : null;
+  const key = make(minor);
+  if (KEY_ORDER.includes(key)) return key;
+
+  // e.g. an old "Db minor" record for a fugue that is really in Db major
+  const other = make(!minor);
+  return KEY_ORDER.includes(other) ? other : null;
 };
 
 
@@ -351,20 +350,7 @@ function historyKey(item) {
     );
   }
 
-  // Support earlier Magnificat records containing
-  // a tonic without "major" or "minor".
-
-  if (item.app === 'magnificat-fugues') {
-    const mode = Number(
-      item.mode ||
-      String(item.modelId || '')
-        .match(/^mode(\d+)/)?.[1]
-    );
-
-    if (mode >= 1 && mode <= 8) {
-      return keyFromTonic(cleaned, mode <= 4);
-    }
-  }
+  
 
   return null;
 }
