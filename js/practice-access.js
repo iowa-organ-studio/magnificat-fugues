@@ -58,8 +58,8 @@ el('pa-form').onsubmit=e=>{e.preventDefault();if(!ready){status('Connecting...')
 el('pa-logout').onclick=()=>{stopAttempt();localStorage.removeItem(UID_KEY);display(null);status('');};
 onAuthStateChanged(auth,async user=>{if(!user){try{await signInAnonymously(auth);}catch(e){console.error(e);status('Firebase authentication failed (' + (e.code || e.message || 'unknown error') + ').');}return;}ready=true;const uid=localStorage.getItem(UID_KEY);if(uid)await signInUid(uid);else display(null);});
 // A new fugue begins an attempt; changing its key never restarts it.
-// A qualifying attempt requires 90 uninterrupted seconds in a visible tab.
-const MIN_SECONDS=90;
+// A qualifying attempt requires 60 uninterrupted seconds in a visible tab.
+const MIN_SECONDS=60;
 let activeAttempt=null;
 let creditTimer=null;
 let selectedDetail=null;
@@ -478,7 +478,7 @@ function drawGrid(host, attempts, models) {
       continue;
     }
 
-    const minimum = fugueRecord ? 90 : 60;
+    const minimum = 60;
 
     if (Number(item.durationSeconds) < minimum) {
       continue;
