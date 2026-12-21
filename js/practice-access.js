@@ -241,7 +241,7 @@ const ROMAN = {
 const MODE_MINOR = new Set([1, 2, 3, 4, 9, 10]);
 
 const SHARED_TRAINER_BASE =
-  'https://iowa-organ-studio.github.io/improvisation-models/';
+  'https://iowaharmonylab.com/improvisation-models/';
 
 const SHARED_COLLECTIONS = {
   'Pachelbel-Aria':
